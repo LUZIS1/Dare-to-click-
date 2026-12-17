@@ -1,0 +1,340 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dare to click ?</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090914;color:white;
+ font-family:Arial,sans-serif;text-align:center;
+ min-height:100vh;overflow-x:hidden;
+}
+.screen{
+ min-height:100vh;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;padding:25px;
+}
+.hidden{display:none!important}
+h1{font-size:clamp(35px,7vw,65px);margin:10px}
+p{color:#c9c5db;font-size:17px}
+input,select{
+ width:min(330px,90%);padding:15px;margin:10px;
+ border:1px solid #6e60a5;border-radius:12px;
+ background:#19182b;color:white;font-size:16px;
+}
+button{
+ border:0;border-radius:12px;padding:15px 25px;
+ font-size:17px;font-weight:bold;cursor:pointer;
+ transition:.2s;
+}
+button:active{transform:scale(.94)}
+.primary{background:#3989ff;color:white;margin:15px}
+#game{background:radial-gradient(circle,#20163c,#090914)}
+#counter{font-size:18px;color:#b8b1d7;margin:20px}
+#message{
+ min-height:85px;max-width:600px;
+ font-size:clamp(20px,4vw,29px);
+ color:#fff;padding:15px;
+}
+#clickBtn{
+ background:#f04463;color:white;
+ font-size:24px;padding:23px 45px;
+ border-radius:18px;box-shadow:0 0 25px #f0446355;
+}
+#clickBtn:hover{background:#ff5876}
+#letterArea{margin-top:25px}
+#unlockBtn{background:#6d55c8;color:white}
+#letter{
+ background:#fff7dd;color:#332b23;
+ max-width:480px;padding:30px;border-radius:5px;
+ margin:25px auto;line-height:1.8;
+ box-shadow:0 10px 45px #0008;
+ animation:rise 1.2s ease;
+}
+@keyframes rise{
+ from{transform:translateY(100px);opacity:0}
+ to{transform:translateY(0);opacity:1}
+}
+#finalScreen{background:#090914}
+.stars button{
+ background:transparent;color:#ffd34f;
+ font-size:35px;padding:5px
+}
+#confetti{
+ position:fixed;inset:0;pointer-events:none;overflow:hidden;
+}
+.piece{
+ position:absolute;width:9px;height:13px;
+ animation:fall 2.5s linear forwards;
+}
+@keyframes fall{
+ from{transform:translateY(-20px) rotate(0)}
+ to{transform:translateY(110vh) rotate(800deg)}
+}
+.small{font-size:13px;color:#89839f}
+</style>
+</head>
+<body>
+
+<div id="welcome" class="screen">
+ <h1>DARE TO CLICK ?</h1>
+ <p>A little curiosity. A lot of surprises.</p>
+ <input id="playerName" maxlength="24" placeholder="Your name...">
+ <select id="age">
+  <option value="">Select your age group</option>
+  <option value="1">1–10 years</option>
+  <option value="2">11–18 years</option>
+  <option value="3">19–29 years</option>
+  <option value="4">30–100 years</option>
+ </select>
+ <button class="primary" onclick="startGame()">LET'S START</button>
+ <p class="small">A game by Luzi</p>
+</div>
+
+<div id="game" class="screen hidden">
+ <h1>Dare to click ?</h1>
+ <p id="greeting"></p>
+ <div id="counter">CLICKS: 0</div>
+ <div id="message">Ready? Let's see how curious you are...</div>
+ <button id="clickBtn" onclick="handleClick()">DON'T CLICK ME</button>
+ <div id="letterArea" class="hidden">
+  <p id="lockText">🔒 PRESS 10 TIMES TO UNLOCK</p>
+  <button id="unlockBtn" onclick="unlockLetter()">🔒 UNLOCK</button>
+ </div>
+</div>
+
+<div id="finalScreen" class="screen hidden">
+ <h1>YOU DID IT! 🎉</h1>
+ <p id="finalMessage">Thanks for playing!</p>
+ <div class="stars" id="stars">
+  <button onclick="rate(1)">★</button>
+  <button onclick="rate(2)">★</button>
+  <button onclick="rate(3)">★</button>
+  <button onclick="rate(4)">★</button>
+  <button onclick="rate(5)">★</button>
+ </div>
+ <p id="ratingMessage"></p>
+ <button class="primary" onclick="restart()">↻ RESTART</button>
+ <button class="primary" onclick="shareGame()">↗ SHARE</button>
+ <p class="small">Made with curiosity by Luzi ❤️</p>
+</div>
+
+<div id="confetti"></div>
+
+<script>
+const jokes={
+1:[
+"Arey wah! Button ko hello bol rahe ho? 😂",
+"Button thak gaya, thoda reham karo!",
+"Itna curiosity? Chocolate milegi kya?",
+"Ek aur click? Tum toh champion ho!",
+"Button ne kaha: bas karo yaar!",
+"Ye button tumhara naya dost hai kya?",
+"Arre! Kya dhoondh rahe ho?",
+"Click karne mein gold medal milega!",
+"Button bhi soch raha hai: kyun?",
+"Ek magic trick dikhaun? Click karo!"
+],
+2:[
+"Homework complete hai ya yahan timepass? 😂",
+"Bro, button se kya dushmani hai?",
+"Attendance lagwa rahe ho kya?",
+"Thoda patience rakho, legend!",
+"Ye button tumhare crush ka message nahi hai!",
+"Kitna free time hai bhai? 💀",
+"School ki bell bhi itni baar nahi bajti!",
+"Bas ek aur? Ye dialogue pehle bhi suna hai!",
+"Curiosity level: topper se bhi upar!",
+"Button ko block karne ka mann kar raha hai!"
+],
+3:[
+"Life sorted nahi, par clicks full speed mein!",
+"Productivity ka naya level unlock ho raha hai 😂",
+"Rent bharna hai, par button dabana zaroori hai!",
+"Monday se serious hone ka plan hai na?",
+"Career ka button hota toh ab tak click kar chuke hote!",
+"Bro, itni dedication job mein bhi dikhao!",
+"Adulting is hard. Clicking is easy.",
+"Ye button tumhara unpaid intern hai!",
+"Thoda kaam bhi kar lo, CEO sahab!",
+"Life mein control nahi, button par toh hai!"
+],
+4:[
+"Namaste! Aapki curiosity ko salaam 😂",
+"Experience ke saath clicks bhi badh rahe hain!",
+"Zindagi ne bahut buttons dikhaye honge!",
+"Thoda entertainment zaroori hai!",
+"Technology ko aapne bhi hara diya!",
+"Ab toh button bhi aapko pehchan gaya!",
+"Motivation: kabhi haar mat maano!",
+"Ye dedication dekhkar hum prabhavit hain!",
+"Zindagi ek game hai, enjoy kijiye!",
+"Button keh raha hai: bas bhi kijiye!"
+]
+};
+
+const common=[
+"Arey bhai, ab toh ruk jao! 😂",
+"Button tumse pareshan ho chuka hai!",
+"Ye game hai ya patience test?",
+"Ek click aur sahi... shayad!",
+"Main button hoon, punching bag nahi!",
+"Curiosity ne aaj phir jeet liya!",
+"Abhi tak yahin ho? Respect!",
+"Button ki salary badha do koi!",
+"Yeh dedication kahaan se laate ho?",
+"Surprise ke liye itna intezaar!",
+"Main kuch nahi bataunga 😏",
+"Next click? Tumhari marzi!",
+"Ab toh suspense bhi bore ho gaya!",
+"Ye button secret agent hai!",
+"Bas karne ka mann nahi karta na?",
+"Ek din tum scientist banoge!",
+"Button kehta hai: please!",
+"Ab toh keyboard bhi shock mein hai!",
+"Thoda aur sabr, player!",
+"Game ka asli hero kaun? Tum!",
+"Secret abhi bhi secret hai!",
+"Ye kya chal raha hai bhai!",
+"Button ki life difficult bana di!",
+"Ruko... kuch toh hone wala hai!",
+"Surprise ke liye ready ho?",
+"Main tumhari curiosity test kar raha hoon!",
+"Ek click se duniya nahi badlegi!",
+"Par shayad game badal jaaye!",
+"Abhi quit mat karna!",
+"Final? Nahi bataunga!",
+"Player sahab, aap kamaal hain!",
+"Ye toh unexpected hai!",
+"Button ka confidence hil gaya!",
+"Chalo dekhte hain kitna patience hai!",
+"Ab toh suspense ka bhi suspense hai!"
+];
+
+let name="",age="",clicks=0,lockCount=0;
+let shuffled=[],audioContext=null;
+let sender=new URLSearchParams(location.search).get("from")||"";
+let usedJokes=[];
+
+function shuffle(a){
+ let b=[...a];
+ for(let i=b.length-1;i>0;i--){
+  let j=Math.floor(Math.random()*(i+1));
+  [b[i],b[j]]=[b[j],b[i]];
+ }
+ return b;
+}
+function startGame(){
+ name=document.getElementById("playerName").value.trim();
+ age=document.getElementById("age").value;
+ if(!name){alert("Please enter your name!");return}
+ if(!age){alert("Please select your age group!");return}
+ document.getElementById("welcome").classList.add("hidden");
+ document.getElementById("game").classList.remove("hidden");
+ document.getElementById("greeting").textContent="Welcome, "+name+"!";
+ let selected=jokes[age]||jokes[2];
+ shuffled=shuffle([...selected,...common]);
+ if(sender){
+  shuffled.push("Ye game "+sender+" ne bheja hai? Iske paas aur kaam nahi? 😂");
+  shuffled.push(sender+" ne tumhe yahan bheja? Kya player mila hai! 😏");
+  shuffled=shuffle(shuffled);
+ }
+ usedJokes=[];
+}
+function sound(){
+ try{
+  if(!audioContext)audioContext=new(window.AudioContext||window.webkitAudioContext)();
+  if(audioContext.state==="suspended")audioContext.resume();
+  let osc=audioContext.createOscillator();
+  let gain=audioContext.createGain();
+  osc.connect(gain);gain.connect(audioContext.destination);
+  osc.frequency.value=520;
+  gain.gain.setValueAtTime(.07,audioContext.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+.09);
+  osc.start();osc.stop(audioContext.currentTime+.09);
+ }catch(e){}
+}
+function handleClick(){
+ if(clicks>=100)return;
+ clicks++;
+ sound();
+ document.getElementById("counter").textContent="CLICKS: "+clicks;
+ if(clicks<100){
+  let joke=shuffled[(clicks-1)%shuffled.length];
+  document.getElementById("message").textContent=joke;
+ }else{
+  document.getElementById("message").textContent="WAIT... WHAT?! 🎉";
+  document.getElementById("clickBtn").classList.add("hidden");
+  document.getElementById("letterArea").classList.remove("hidden");
+  celebrate();
+ }
+}
+function celebrate(){
+ let area=document.getElementById("confetti");
+ for(let i=0;i<100;i++){
+  let p=document.createElement("div");
+  p.className="piece";
+  p.style.left=(Math.random()*100)+"%";
+  p.style.top="-20px";
+  p.style.background=["#ff477e","#ffcf56","#62d6ff","#9e83ff","#70edb3"][i%5];
+  p.style.animationDelay=(Math.random()*1.5)+"s";
+  area.appendChild(p);
+  setTimeout(()=>p.remove(),4500);
+ }
+}
+function unlockLetter(){
+ lockCount++;
+ document.getElementById("unlockBtn").textContent="🔒 "+lockCount+"/10";
+ if(lockCount>=10){
+  document.getElementById("letterArea").innerHTML=
+  '<div id="letter"><h2>Dear '+escapeText(name)+' ❤️</h2>'+
+  '<p>Aasha hai ki ye game aapne enjoy kiya. Aage ke buttons abhi construction mein hain. Jald hi naye surprises aayenge!</p>'+
+  '<p>Thanks for playing. ❤️</p><h3>— Luzi</h3></div>'+
+  '<button class="primary" onclick="showEnding()">CONTINUE</button>';
+ }
+}
+function escapeText(s){
+ return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function showEnding(){
+ document.getElementById("game").classList.add("hidden");
+ document.getElementById("finalScreen").classList.remove("hidden");
+ document.getElementById("finalMessage").textContent="Well played, "+name+"! ❤️";
+}
+function rate(n){
+ document.getElementById("stars").classList.add("hidden");
+ document.getElementById("ratingMessage").textContent="Thank you for rating! ❤️";
+}
+function restart(){
+ clicks=0;lockCount=0;
+ document.getElementById("counter").textContent="CLICKS: 0";
+ document.getElementById("message").textContent="Ready? Let's see how curious you are...";
+ document.getElementById("clickBtn").classList.remove("hidden");
+ document.getElementById("letterArea").classList.add("hidden");
+ document.getElementById("letterArea").innerHTML=
+ '<p id="lockText">🔒 PRESS 10 TIMES TO UNLOCK</p><button id="unlockBtn" onclick="unlockLetter()">🔒 UNLOCK</button>';
+ document.getElementById("stars").classList.remove("hidden");
+ document.getElementById("ratingMessage").textContent="";
+ document.getElementById("finalScreen").classList.add("hidden");
+ document.getElementById("game").classList.remove("hidden");
+ shuffled=shuffle([...(jokes[age]||jokes[2]),...common]);
+ if(sender)shuffled=shuffle([...shuffled,"Ye game "+sender+" ne bheja hai? 😂"]);
+}
+function shareGame(){
+ let url=new URL(location.href);
+ url.searchParams.set("from",name);
+ let link=url.href;
+ let message="Hey! "+name+" ne tumhare liye ek challenge bheja hai 😂 Dare to click ? "+link;
+ if(navigator.share){
+  navigator.share({title:"Dare to click ?",text:message,url:link}).catch(()=>{});
+ }else if(navigator.clipboard){
+  navigator.clipboard.writeText(message).then(()=>alert("Share message copied!")).catch(()=>prompt("Copy this message:",message));
+ }else{
+  prompt("Copy this message:",message);
+ }
+}
+</script>
+</body>
+</html>
